@@ -250,6 +250,10 @@
       .track {
         width: min(100%, 15.5rem);
       }
+      .shot,
+      .track .course {
+        width: clamp(6.75rem, 11vw, 9.5rem);
+      }
       .shot {
         position: relative;
         aspect-ratio: 1;
@@ -805,7 +809,6 @@
         t.el.classList.toggle("playing", on);
         t.label.textContent = on ? "מתנגן" : "לנגן";
         clearTimeout(t.end);
-        clearInterval(t.ringing);
         if (on) {
           t.since = performance.now();
           t.end = setTimeout(() => {
@@ -813,10 +816,6 @@
             t.left = t.el.dataset.len * 1000;
           }, t.left + 800);
           pluck(t.string, 0.6, 12);
-          t.ringing = setInterval(
-            () => pluck(t.string, Math.random(), 9),
-            1100,
-          );
         } else t.left -= performance.now() - t.since;
       }
       function silence(except) {
