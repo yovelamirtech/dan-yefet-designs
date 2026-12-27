@@ -1,0 +1,23 @@
+/* Shared by the three mockups: fonts, reset, and the "this is a demo" strip. */
+@font-face{font-family:Karantina;font-weight:700;font-display:block;src:url(fonts/karantina-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Karantina;font-weight:700;font-display:block;src:url(fonts/karantina-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew-wght-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Assistant;font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
+@font-face{font-family:NotoHeb;font-weight:100 900;font-stretch:62.5% 100%;font-display:block;src:url(fonts/noto-sans-hebrew-hebrew-standard-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:NotoHeb;font-weight:100 900;font-stretch:62.5% 100%;font-display:block;src:url(fonts/noto-sans-hebrew-latin-standard-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
+@font-face{font-family:NotoSerifHeb;font-weight:100 900;font-stretch:62.5% 100%;font-display:block;src:url(fonts/noto-serif-hebrew-hebrew-standard-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:NotoSerifHeb;font-weight:100 900;font-stretch:62.5% 100%;font-display:block;src:url(fonts/noto-serif-hebrew-latin-standard-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{line-height:1.55;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+ul{list-style:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.demo{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.2rem 1.1rem;padding:.55rem 1rem;background:#15131a;color:#f3f0f7;font:500 .875rem/1.4 Assistant,sans-serif}
+.demo a{padding:.3rem .1rem;text-underline-offset:.25em}
+.demo a[aria-current]{text-decoration:none;font-weight:800}

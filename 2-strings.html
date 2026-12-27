@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>דן יפת · דוגמה 2: המיתרים</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      /* On stage: one concert photo, then a list strung on the courses of an oud. */
+      :root {
+        --ground: #0d0908;
+        --text: #f4ebe0;
+        --dim: #b9a898;
+        --string: #d9a566;
+      }
+      html {
+        background: var(--ground);
+      }
+      body {
+        background: var(--ground);
+        color: var(--text);
+        font-family: Assistant, sans-serif;
+        font-size: 1.125rem;
+      }
+      .s {
+        font-family: NotoSerifHeb, serif;
+        font-stretch: 62.5%;
+        font-weight: 300;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        display: grid;
+      }
+      .photo {
+        position: absolute;
+        inset: 0;
+        transform: translateX(-7%);
+        -webkit-mask: linear-gradient(to left, transparent 0, #000 24%);
+        mask: linear-gradient(to left, transparent 0, #000 24%);
+      }
+      .photo img {
+        width: 100%;
+        height: 112%;
+        max-width: none;
+        object-fit: cover;
+        object-position: 50% 0;
+        animation: light 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes light {
+        from {
+          opacity: 0.12;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      header {
+        position: absolute;
+        z-index: 3;
+        inset: 0 0 auto;
+        display: flex;
+        gap: clamp(1.1rem, 2.6vw, 2.4rem);
+        padding: 1.5rem clamp(1.1rem, 4vw, 4rem);
+      }
+      header a {
+        text-decoration: none;
+        font-size: 1.125rem;
+        padding: 0.2rem 0;
+      }
+      header a:hover {
+        color: var(--string);
+      }
+      .name {
+        position: relative;
+        z-index: 2;
+        align-self: center;
+        width: min(35vw, 33rem);
+        margin-inline-start: clamp(1.1rem, 4vw, 4rem);
+      }
+      .name .logo {
+        width: 100%;
+      }
+      .name p {
+        font-size: clamp(1.9rem, 2.9vw, 3rem);
+        margin-top: 0.35em;
+      }
+      .listen {
+        display: inline-block;
+        margin-top: 1.6rem;
+        text-decoration: none;
+        font-size: 1.35rem;
+        font-weight: 600;
+        padding-bottom: 0.1rem;
+      }
+      .listen svg {
+        display: block;
+        width: 0;
+        min-width: 100%;
+        height: 16px;
+        overflow: visible;
+      }
+      .by {
+        position: absolute;
+        z-index: 2;
+        left: clamp(1.1rem, 4vw, 4rem);
+        bottom: 1.4rem;
+        font-size: 0.9375rem;
+        color: var(--dim);
+      }
+
+      .course {
+        display: block;
+        width: 100%;
+        height: 34px;
+        overflow: visible;
+        position: relative;
+        z-index: 2;
+        pointer-events: none;
+      }
+      path {
+        fill: none;
+        stroke: var(--string);
+        vector-effect: non-scaling-stroke;
+      }
+      .list {
+        padding-bottom: clamp(3rem, 8vw, 7rem);
+      }
+      .row h2 {
+        font: inherit;
+      }
+      .row button {
+        width: 100%;
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+        gap: 0.4rem 2rem;
+        padding: clamp(0.5rem, 1vw, 0.9rem) clamp(1.1rem, 4vw, 4rem)
+          clamp(0.9rem, 1.7vw, 1.5rem);
+      }
+      .row button .s {
+        font-size: clamp(2.9rem, 7.4vw, 7.6rem);
+        transition: color 0.25s;
+      }
+      .row button small {
+        font-size: 1.125rem;
+        color: var(--dim);
+      }
+      /* A slit of the picture shows between the strings until the row is opened. */
+      .slit {
+        position: absolute;
+        left: 0;
+        top: -17px;
+        bottom: -17px;
+        width: 38%;
+        background: var(--i) var(--p, 50% 30%) / cover;
+        -webkit-mask: linear-gradient(to left, transparent, #000 30%);
+        mask: linear-gradient(to left, transparent, #000 30%);
+        transition:
+          opacity 0.4s,
+          width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .row button:hover .slit {
+        width: 44%;
+      }
+      .row.open .slit {
+        opacity: 0;
+      }
+      .row button:hover .s,
+      .row button[aria-expanded="true"] .s {
+        color: var(--string);
+      }
+      .row button:focus-visible {
+        outline-offset: -6px;
+      }
+      .fold {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .fold > div {
+        overflow: hidden;
+        visibility: hidden;
+        transition: visibility 0.7s;
+      }
+      .open .fold {
+        grid-template-rows: 1fr;
+      }
+      .open .fold > div {
+        visibility: visible;
+      }
+      .inner {
+        display: grid;
+        grid-template-columns: minmax(16rem, 4fr) 8fr;
+        gap: clamp(1.2rem, 3vw, 3rem);
+        align-items: end;
+        padding: 0.4rem clamp(1.1rem, 4vw, 4rem) 2.4rem;
+      }
+      .inner p {
+        max-width: 36ch;
+        font-size: 1.25rem;
+      }
+      .inner p + p {
+        margin-top: 0.7rem;
+        color: var(--dim);
+        font-size: 1.0625rem;
+      }
+      .inner .pic {
+        width: 100%;
+        height: min(52svh, 34rem);
+        object-fit: cover;
+      }
+      .covers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(0.5rem, 1vw, 1rem);
+      }
+      .names {
+        font-size: clamp(1.9rem, 3.6vw, 3.7rem);
+        line-height: 1.2;
+      }
+      .names li {
+        display: inline;
+      }
+      .names li:not(:last-child)::after {
+        content: " / ";
+        color: var(--string);
+      }
+
+      @media (max-width: 760px) {
+        .hero {
+          grid-template-rows: 56svh auto;
+          min-height: 100svh;
+        }
+        .photo {
+          inset: 0 0 auto;
+          height: 66svh;
+          transform: none;
+          -webkit-mask: linear-gradient(to top, transparent 0, #000 34%);
+          mask: linear-gradient(to top, transparent 0, #000 34%);
+        }
+        .photo img {
+          object-position: 29% 0;
+        }
+        .name {
+          grid-row: 2;
+          align-self: start;
+          width: auto;
+          margin-inline: 1.1rem;
+          padding-bottom: 4rem;
+        }
+        .name .logo {
+          width: min(66vw, 36svh);
+        }
+        .name p {
+          font-size: 2.05rem;
+          margin-top: 0.2em;
+        }
+        .listen {
+          margin-top: 1rem;
+        }
+        .by {
+          bottom: 1rem;
+          left: 1.1rem;
+        }
+        .row button {
+          grid-template-columns: 1fr;
+        }
+        .slit,
+        .row button:hover .slit {
+          width: 40%;
+        }
+        .inner {
+          grid-template-columns: 1fr;
+        }
+        .inner .pic {
+          height: auto;
+          aspect-ratio: 4/3;
+        }
+        .covers {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .photo img {
+          animation: none;
+        }
+        .fold,
+        .fold > div {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="#list">מוזיקה</a><a href="#list">תיאטרון</a
+      ><a href="https://www.youtube.com/@DanYeffetsmusic">קליפים</a
+      ><a href="https://instagram.com/danyefet_bn">אינסטגרם</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="photo">
+          <img
+            src="assets/stage-fist.webp"
+            alt="דן יפת על הבמה עם עוד, יד מורמת"
+            width="2400"
+            height="1600"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="name">
+          <h1>
+            <img
+              class="logo"
+              src="assets/logo-white.png"
+              alt="דן יפת"
+              width="1200"
+              height="619"
+            />
+          </h1>
+          <p class="s">זמר־יוצר, נגן עוד<br />ומלחין לתיאטרון</p>
+          <a
+            class="listen"
+            href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o"
+            >להאזנה לאלבום החדש<svg
+              viewBox="0 0 1000 40"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              data-lines="1"
+              data-w="2"
+            ></svg
+          ></a>
+        </div>
+        <p class="by">צילום: ערן גבע</p>
+      </section>
+      <section class="list" id="list">
+        <svg
+          class="course"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-lines="1"
+          data-w="3.4"
+        ></svg>
+        <div class="row open">
+          <h2>
+            <button aria-expanded="true">
+              <span class="s">שירים</span><small>שני אלבומים</small
+              ><i
+                class="slit"
+                style="--i: url(assets/art-album.webp); --p: 50% 22%"
+              ></i>
+            </button>
+          </h2>
+          <div class="fold">
+            <div>
+              <div class="inner">
+                <div>
+                  <p>
+                    ״קולות הפריווילגים״, האלבום השני. היפ הופ אולדסקול, מוזיקה
+                    מהמזרח ורוק ישראלי.
+                  </p>
+                  <p>הפקה מוזיקלית: מעיין פרלמן. איורים: שקד בשן.</p>
+                </div>
+                <div class="covers">
+                  <img
+                    src="assets/cover-album.webp"
+                    alt="עטיפת האלבום קולות הפריווילגים"
+                  /><img
+                    src="assets/cover-yeled.webp"
+                    alt="עטיפת ילד שלי"
+                  /><img
+                    src="assets/cover-laazov.webp"
+                    alt="עטיפת חייב לעזוב"
+                  /><img src="assets/cover-rotze.webp" alt="עטיפת עדיין רוצה" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg
+          class="course"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-lines="2"
+          data-w="2.6"
+        ></svg>
+        <div class="row">
+          <h2>
+            <button aria-expanded="false">
+              <span class="s">הופעות</span><small>עוד, פסנתר, ראפ ופיוט</small
+              ><i
+                class="slit"
+                style="--i: url(assets/stage-oud.webp); --p: 50% 26%"
+              ></i>
+            </button>
+          </h2>
+          <div class="fold">
+            <div>
+              <div class="inner">
+                <div>
+                  <p>
+                    ״העולם המוזיקלי שלי נע בין מוזיקה ערבית קלאסית להיפ הופ, בין
+                    פסנתר לעוד.״
+                  </p>
+                  <p>צילום: ביאנה קארו ויתקין</p>
+                </div>
+                <img
+                  class="pic"
+                  style="object-position: 50% 22%"
+                  src="assets/stage-oud.webp"
+                  alt="דן יפת מחייך על הבמה עם עוד"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg
+          class="course"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-lines="2"
+          data-w="2.1"
+        ></svg>
+        <div class="row">
+          <h2>
+            <button aria-expanded="false">
+              <span class="s">מוזיקה לתיאטרון</span
+              ><small>צוותא, יפו, הסמטה ועוד</small
+              ><i
+                class="slit"
+                style="--i: url(assets/theatre-2.webp); --p: 50% 24%"
+              ></i>
+            </button>
+          </h2>
+          <div class="fold">
+            <div>
+              <div class="inner">
+                <div>
+                  <p>
+                    ״בכל הצגה אני זוכה להמציא עולם חדש ולהיכנס לראש של דמויות
+                    אחרות.״
+                  </p>
+                </div>
+                <img
+                  class="pic"
+                  style="object-position: 50% 25%"
+                  src="assets/theatre-2.webp"
+                  alt="שני שחקנים על במה, באדום ובלבן"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg
+          class="course"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-lines="2"
+          data-w="1.7"
+        ></svg>
+        <div class="row">
+          <h2>
+            <button aria-expanded="false">
+              <span class="s">ניהול אמנותי</span
+              ><small>מרכז ברודט, תל אביב</small
+              ><i
+                class="slit"
+                style="--i: url(assets/costume.webp); --p: 50% 40%"
+              ></i>
+            </button>
+          </h2>
+          <div class="fold">
+            <div>
+              <div class="inner">
+                <div>
+                  <p>״יש לי חיבה מיוחדת לחיבורים מוזיקליים שעוד לא קרו.״</p>
+                </div>
+                <ul class="names s">
+                  <li>יוצאים מגדר הרגיל</li>
+                  <li>סליחות תל אביביות</li>
+                  <li>זמן פיוט</li>
+                  <li>טד באב</li>
+                  <li>פתחי הדלת</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <svg
+          class="course"
+          viewBox="0 0 1000 40"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          data-lines="2"
+          data-w="1.3"
+        ></svg>
+      </section>
+    </main>
+    <nav class="demo" aria-label="דוגמאות העיצוב">
+      <span>דוגמת עיצוב, יובל עמיר</span><a href="1-paper.html">1 הכרזה</a
+      ><a href="2-strings.html" aria-current="page">2 המיתרים</a
+      ><a href="3-roles.html">3 התפקידים</a>
+    </nav>
+    <script>
+      // Each divider is a course of the oud. Crossing it plucks it once, and it settles.
+      const still = matchMedia("(prefers-reduced-motion:reduce)");
+      const strings = [...document.querySelectorAll("svg[data-lines]")].map(
+        (svg) => {
+          const n = +svg.dataset.lines,
+            paths = [...Array(n)].map(() => {
+              const p = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+              );
+              p.style.strokeWidth = svg.dataset.w;
+              svg.append(p);
+              return p;
+            });
+          const s = {svg, paths, at: 500, t0: 0, amp: 0};
+          shape(s, 0);
+          return s;
+        },
+      );
+      function shape(s, bend) {
+        s.paths.forEach((p, i) => {
+          const y = s.paths.length > 1 ? 14 + i * 12 : 20,
+            b = bend * (i ? 0.82 : 1);
+          p.setAttribute("d", `M0 ${y}Q${s.at} ${y + b * 2} 1000 ${y}`);
+        });
+      }
+      function pluck(s, x = 0.5, amp = 15) {
+        if (still.matches) return;
+        const idle = !s.amp;
+        s.at = 150 + 700 * x;
+        s.amp = amp;
+        s.t0 = performance.now();
+        if (idle) requestAnimationFrame((t) => ring(s, t));
+      }
+      function ring(s, t) {
+        const d = Math.max(0, t - s.t0) / 1000,
+          a = s.amp * Math.exp(-d * 3.4);
+        if (a < 0.25) {
+          s.amp = 0;
+          return shape(s, 0);
+        }
+        shape(s, a * Math.cos(d * 46));
+        requestAnimationFrame((n) => ring(s, n));
+      }
+      let lastY = null;
+      addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" && lastY !== null)
+          for (const s of strings) {
+            const r = s.svg.getBoundingClientRect(),
+              m = r.top + r.height / 2;
+            if (
+              e.clientX >= r.left &&
+              e.clientX <= r.right &&
+              (lastY - m) * (e.clientY - m) < 0
+            )
+              pluck(s, (e.clientX - r.left) / r.width);
+          }
+        lastY = e.clientY;
+      });
+      const seen = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              pluck(
+                strings.find((s) => s.svg === e.target),
+                0.35,
+                12,
+              );
+              seen.unobserve(e.target);
+            }
+          }),
+        {rootMargin: "0px 0px -12% 0px"},
+      );
+      strings.forEach((s) => seen.observe(s.svg));
+      document.querySelectorAll(".row button").forEach((b) =>
+        b.addEventListener("click", () => {
+          const row = b.closest(".row"),
+            open = row.classList.toggle("open");
+          b.setAttribute("aria-expanded", open);
+          pluck(
+            strings.find((s) => s.svg === row.previousElementSibling),
+            0.7,
+          );
+          pluck(
+            strings.find((s) => s.svg === row.nextElementSibling),
+            0.3,
+          );
+        }),
+      );
+    </script>
+  </body>
+</html>

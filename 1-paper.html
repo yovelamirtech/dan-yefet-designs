@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>דן יפת · דוגמה 1: הכרזה</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      /* The launch poster as a site: a white sheet of paper lying on a marker wash. */
+      :root {
+        --ink: #17120f;
+        --paper: #fff;
+        --wash: #c9b0f0;
+      }
+      html {
+        background: var(--wash);
+      }
+      body {
+        color: var(--ink);
+        background: var(--wash);
+        font-family: Assistant, sans-serif;
+        font-size: 1.125rem;
+      }
+      .k {
+        font-family: Karantina, sans-serif;
+        font-weight: 700;
+        line-height: 0.95;
+      }
+
+      .stage {
+        height: 340svh;
+        position: relative;
+      }
+      .pin {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: hidden;
+        background: var(--wash) url(assets/wash.webp) center
+          top/max(100%, 900px) auto;
+      }
+
+      header {
+        position: absolute;
+        z-index: 9;
+        inset: 0 0 auto;
+        display: flex;
+        justify-content: flex-start;
+        gap: clamp(1rem, 2.4vw, 2.2rem);
+        padding: 1.3rem clamp(1.1rem, 3.4vw, 3rem);
+      }
+      header a {
+        font-size: clamp(1.4rem, 1.9vw, 1.75rem);
+        text-decoration: none;
+        padding: 0.15rem 0;
+      }
+      header a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 0.2em;
+      }
+
+      .sheet {
+        position: absolute;
+        inset: 0;
+        background: var(--paper);
+        overflow: hidden;
+        transform-origin: 50% 50%;
+        will-change: transform;
+      }
+      /* The cloth in the drawing ends in a straight cut, so it runs off the right and bottom edges. */
+      .sheet .art {
+        --s: min(108svh, 66vw);
+        position: absolute;
+        width: var(--s);
+        max-width: none;
+        right: calc(var(--s) * -0.083);
+        bottom: calc(var(--s) * -0.066);
+      }
+      .title {
+        position: absolute;
+        left: clamp(1.1rem, 5vw, 5.5rem);
+        top: 16svh;
+        width: min(38vw, 66svh);
+      }
+      .title .logo {
+        width: 100%;
+        animation: write 1.3s cubic-bezier(0.65, 0, 0.35, 1) both 0.15s;
+      }
+      @keyframes write {
+        from {
+          clip-path: inset(-5% -2% -5% 100%);
+        }
+        to {
+          clip-path: inset(-5% -2% -5% -2%);
+        }
+      }
+      /* As on the cover: the album name tucks in beside the long final nun. */
+      .title p.k,
+      .title .btn {
+        margin-right: 33%;
+      }
+      .title p.k {
+        font-size: min(4.6vw, 8svh);
+        margin-top: -14%;
+        white-space: nowrap;
+      }
+      .title p.k small {
+        display: block;
+        font-size: 0.5em;
+        margin-top: 0.25em;
+      }
+      .btn {
+        display: inline-block;
+        margin-top: 1.4rem;
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+        font-size: clamp(1.7rem, 2.1vw, 2.1rem);
+        padding: 0.42em 0.85em 0.38em;
+        transform: rotate(-1.6deg);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .btn:hover {
+        transform: rotate(0);
+      }
+
+      .song {
+        position: absolute;
+        width: var(--w);
+        aspect-ratio: 1;
+        left: var(--x);
+        top: var(--y);
+        background: #fff;
+        will-change: transform;
+        display: block;
+      }
+      .song img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .songs {
+        --w: min(23vw, 39svh);
+      }
+      .song:nth-child(1) {
+        --x: 3.5vw;
+        --y: 11svh;
+        --r: -3deg;
+      }
+      .song:nth-child(2) {
+        --x: calc(96.5vw - var(--w));
+        --y: 12svh;
+        --r: 2.4deg;
+      }
+      .song:nth-child(3) {
+        --x: 5.5vw;
+        --y: 54svh;
+        --r: 2deg;
+      }
+      .song:nth-child(4) {
+        --x: calc(95vw - var(--w));
+        --y: 55svh;
+        --r: -2.6deg;
+      }
+      .song span {
+        position: absolute;
+        inset: auto 0 0;
+        background: var(--ink);
+        color: #fff;
+        padding: 0.3em 0.6em 0.25em;
+        font-size: 1.4rem;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .song:hover span,
+      .song:focus-visible span {
+        opacity: 1;
+      }
+
+      .credit {
+        position: absolute;
+        inset: auto 0 9svh;
+        text-align: center;
+        pointer-events: none;
+      }
+      .credit h2 {
+        font-size: clamp(2.5rem, 4.6vw, 5rem);
+      }
+      .credit p {
+        font-size: clamp(1.35rem, 2vw, 2.1rem);
+        margin-top: 0.25em;
+      }
+
+      .floor {
+        background: #fff;
+        display: grid;
+        grid-template-columns: 1fr min(54vw, 92svh);
+        align-items: end;
+        overflow: hidden;
+        position: relative;
+      }
+      .floor img {
+        width: 100%;
+        margin-bottom: -2.5%;
+      }
+      .floor blockquote {
+        align-self: center;
+        padding: 14svh clamp(1.1rem, 5vw, 5.5rem) 10svh 0;
+      }
+      .floor blockquote p {
+        font-size: clamp(3rem, 6.1vw, 6.6rem);
+      }
+      .floor cite {
+        display: block;
+        font-style: normal;
+        margin-top: 1.3rem;
+        max-width: 32ch;
+      }
+
+      @media (max-width: 760px),
+        (max-width: 1100px) and (orientation: portrait) {
+        .sheet .art {
+          --s: min(121vw, 62svh);
+          right: calc(var(--s) * -0.083);
+        }
+        .title {
+          left: auto;
+          right: 1.1rem;
+          top: 9.5svh;
+          width: min(74vw, 38svh);
+        }
+        .title p.k {
+          font-size: min(12vw, 6svh);
+          white-space: normal;
+        }
+        .title .btn {
+          margin-top: 0.8rem;
+        }
+        .songs {
+          --w: min(44vw, 25svh);
+        }
+        .song:nth-child(1) {
+          --x: calc(48vw - var(--w));
+          --y: 43svh;
+        }
+        .song:nth-child(2) {
+          --x: 52vw;
+          --y: 41svh;
+        }
+        .song:nth-child(3) {
+          --x: calc(49vw - var(--w));
+          --y: 70svh;
+        }
+        .song:nth-child(4) {
+          --x: 51vw;
+          --y: 68.5svh;
+        }
+        .song span {
+          display: none;
+        }
+        .credit {
+          inset: 12svh auto auto 1.2rem;
+          width: 51vw;
+          text-align: right;
+        }
+        .credit h2 {
+          font-size: clamp(2.5rem, 12.5vw, 3.6rem);
+        }
+        .floor {
+          grid-template-columns: 1fr;
+        }
+        .floor blockquote {
+          padding: 4.5rem 1.1rem 1rem;
+        }
+        .floor blockquote p {
+          font-size: clamp(3rem, 15vw, 4.4rem);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .title .logo {
+          animation: none;
+        }
+        .btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="stage" id="music">
+        <div class="pin">
+          <article class="sheet">
+            <img
+              class="art"
+              src="assets/art-album.webp"
+              alt="איור: דן שרוע על בד סגול, עטוף ענף זית"
+              width="1800"
+              height="1800"
+              fetchpriority="high"
+            />
+            <div class="title">
+              <h1>
+                <img
+                  class="logo"
+                  src="assets/logo-ink.png"
+                  alt="דן יפת"
+                  width="1065"
+                  height="549"
+                />
+              </h1>
+              <p class="k">קולות הפריווילגים<small>האלבום השני</small></p>
+              <a
+                class="btn k"
+                href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o"
+                >להאזנה</a
+              >
+            </div>
+          </article>
+          <div class="credit">
+            <h2 class="k">קולות הפריווילגים</h2>
+            <p class="k">הפקה מוזיקלית: מעיין פרלמן<br />איורים: שקד בשן</p>
+          </div>
+          <div class="songs">
+            <a
+              class="song"
+              href="https://open.spotify.com/album/0BBgHoR0seDEWyj7UBE5ei"
+              ><img
+                src="assets/cover-laazov.webp"
+                alt="חייב לעזוב, עם אריק אבר"
+              /><span class="k" aria-hidden="true">להאזנה</span></a
+            >
+            <a
+              class="song"
+              href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o"
+              ><img src="assets/cover-yeled.webp" alt="ילד שלי" /><span
+                class="k"
+                aria-hidden="true"
+                >להאזנה</span
+              ></a
+            >
+            <a
+              class="song"
+              href="https://open.spotify.com/album/53ZuyybZVdbiHTyeH3ynEm"
+              ><img
+                src="assets/cover-rotze.webp"
+                alt="עדיין רוצה, עם סולטי"
+              /><span class="k" aria-hidden="true">להאזנה</span></a
+            >
+            <a
+              class="song"
+              href="https://open.spotify.com/album/3MwVcVjFguhBP98rScBaHj"
+              ><img
+                src="assets/cover-priv.webp"
+                alt="קולות הפריווילגים, הסינגל"
+              /><span class="k" aria-hidden="true">להאזנה</span></a
+            >
+          </div>
+          <header>
+            <a class="k" href="#music">מוזיקה</a
+            ><a class="k" href="#about">אודות</a
+            ><a class="k" href="https://www.youtube.com/@DanYeffetsmusic"
+              >קליפים</a
+            ><a class="k" href="https://instagram.com/danyefet_bn">אינסטגרם</a>
+          </header>
+        </div>
+      </section>
+      <section class="floor" id="about">
+        <blockquote>
+          <p class="k">אלבום חשוף, מלא בהומור, עצב וקצת יותר מדי מידע אישי.</p>
+          <cite
+            >דן, על שבועיים בבית עם פסנתר באתונה, שבהם נכתבו רוב השירים.</cite
+          >
+        </blockquote>
+        <img
+          src="assets/art-chair.webp"
+          alt="איור: דן יושב על כיסא סגול, על רצפת אבן אדומה"
+          width="1080"
+          height="1080"
+          loading="lazy"
+        />
+      </section>
+    </main>
+    <nav class="demo" aria-label="דוגמאות העיצוב">
+      <span>דוגמת עיצוב, יובל עמיר</span
+      ><a href="1-paper.html" aria-current="page">1 הכרזה</a
+      ><a href="2-strings.html">2 המיתרים</a
+      ><a href="3-roles.html">3 התפקידים</a>
+    </nav>
+    <script>
+      const stage = document.querySelector(".stage"),
+        sheet = document.querySelector(".sheet"),
+        songs = [...document.querySelectorAll(".song")],
+        credit = document.querySelector(".credit");
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
+        win = (p, a, b) => {
+          const t = clamp((p - a) / (b - a));
+          return t * t * (3 - 2 * t);
+        },
+        out = (p, a, b) => 1 - (1 - clamp((p - a) / (b - a))) ** 3;
+      const still = matchMedia("(prefers-reduced-motion:reduce)");
+      let cur = -1;
+      function draw(p) {
+        const phone = matchMedia(
+            "(max-width:760px),(max-width:1100px) and (orientation:portrait)",
+          ).matches,
+          e = win(p, 0.06, 0.42);
+        // Where the sheet comes to rest, as on the poster: tilted, with the wash showing around it.
+        const end = phone
+          ? {s: 0.36, x: 28, y: -22.5, r: 2}
+          : {s: 0.44, x: 0, y: -10, r: -2};
+        sheet.style.transform = `translate(${end.x * e}%,${end.y * e}%) rotate(${end.r * e}deg) scale(${1 - (1 - end.s) * e})`;
+        songs.forEach((el, i) => {
+          const t = out(p, 0.3 + i * 0.09, 0.52 + i * 0.09),
+            r = parseFloat(getComputedStyle(el).getPropertyValue("--r")),
+            side = i % 2 ? 1 : -1;
+          el.style.transform = `translate(${side * (1 - t) * 70}%,${(1 - t) * innerHeight * 1.05}px) rotate(${r + side * (1 - t) * 14}deg)`;
+          el.style.visibility = t > 0 ? "visible" : "hidden";
+        });
+        const c = win(p, 0.34, 0.5);
+        credit.style.opacity = c;
+        credit.style.transform = `translateY(${(1 - c) * 30}px)`;
+        credit.style.visibility = c ? "visible" : "hidden";
+      }
+      function tick() {
+        const goal = clamp(
+          -stage.getBoundingClientRect().top /
+            (stage.offsetHeight - innerHeight),
+        );
+        const next =
+          cur < 0 || still.matches ? goal : cur + (goal - cur) * 0.16;
+        if (Math.abs(next - cur) > 0.0002) {
+          cur = next;
+          draw(cur);
+        }
+        requestAnimationFrame(tick);
+      }
+      addEventListener("resize", () => {
+        if (cur >= 0) draw(cur);
+      });
+      tick();
+    </script>
+  </body>
+</html>
