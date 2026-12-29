@@ -144,18 +144,23 @@
       .row a:hover .slit { width: 44%; }
 
       /* Inside a category */
-      .top { position: relative; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.1rem, 4vw, 4rem) clamp(1.2rem, 2.4vw, 2rem); }
-      .top h1 { position: relative; z-index: 1; font-size: clamp(3.2rem, 9vw, 9rem); outline: 0; }
-      .top p { position: relative; z-index: 1; margin-top: 0.4rem; color: var(--dim); }
-      .top .slit { top: 0; }
+      /* Opens on a full-width picture with the name in the middle, so it can't be mistaken for a row of the home list. */
+      .page { animation: arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      @keyframes arrive { from { opacity: 0; } }
+      .top { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: clamp(19rem, 62svh, 38rem); padding: 1rem clamp(1.1rem, 4vw, 4rem) clamp(1.4rem, 3vw, 2.4rem); text-align: center; background: linear-gradient(to top, var(--ground) 2%, #0d0908b3 30%, transparent 65%), var(--i) var(--p) / cover; }
+      .top h1 { font-size: clamp(3.6rem, 11vw, 11rem); outline: 0; }
+      .top p { margin-top: 0.4rem; font-size: 1.25rem; }
+      /* Songs open on the watercolour of the album. */
+      [data-view="songs"] .top { color: #1c0f33; background: var(--i) 50% 50% / cover; }
       .content { padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.1rem, 4vw, 4rem) clamp(4rem, 9vw, 8rem); }
       .content p { max-width: 36ch; }
       .lead, .pair p { font-size: 1.25rem; }
-      .dim, .note, .pair p.dim { color: var(--dim); font-size: 1.0625rem; }
+      .dim, .note, .pair p.dim, .words p.dim { color: var(--dim); font-size: 1.0625rem; }
       .note { margin-top: 0.6rem; }
       .content p.note { max-width: none; }
       .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.4rem, 4vw, 4rem); align-items: end; }
-      .pair.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .words p { font-size: 1.25rem; }
+      .words p + p { margin-top: 0.7rem; }
       .pair > img { width: 100%; max-height: 38rem; object-fit: cover; object-position: 50% 30%; }
       .pair h2 { font-size: clamp(2.4rem, 5vw, 5rem); margin-bottom: 0.3em; }
       .pair p + p { margin-top: 0.7rem; }
@@ -166,9 +171,6 @@
       .covers a:hover { color: var(--string); }
       .covers img { margin-bottom: 0.6rem; }
       .names { margin-top: 1.4rem; font-size: clamp(1.9rem, 3.2vw, 3.2rem); line-height: 1.25; }
-      .next .row .s { font-size: clamp(2.2rem, 5vw, 5rem); }
-      .next .row .s small { font: 400 1.125rem Assistant, sans-serif; letter-spacing: 0; margin-inline-end: 0.4rem; }
-      .next a > small { display: none; }
 
       /* Productions. The songs of an open one take a full row under its picture;
          "dense" lets the pictures that follow it in the code stay in the row above. */
@@ -249,8 +251,8 @@
         .listen { margin-top: 1rem; }
         .by { bottom: 1rem; left: 1.1rem; }
         .row a { grid-template-columns: 1fr; }
-        .top .slit { width: 34%; }
-        .pair, .pair.wide, .panel { grid-template-columns: minmax(0, 1fr); }
+        .top { height: clamp(17rem, 50svh, 26rem); }
+        .pair, .panel { grid-template-columns: minmax(0, 1fr); }
         .covers, .prods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .prods { gap: 2.4rem 1.4rem; }
         .panel { margin-inline: -1.1rem; }
@@ -321,7 +323,7 @@
       </section>
       </div>
       <section class="view page" data-view="songs" data-title="שירים" hidden>
-        <div class="top"><h1 class="s" tabindex="-1">שירים</h1><p>שני אלבומים</p><i class="slit" style="--i: url(assets/art-album.webp); --p: 50% 22%"></i></div>
+        <div class="top" style="--i: url(assets/wash.webp); --p: 50% 50%"><h1 class="s" tabindex="-1">שירים</h1><p>שני אלבומים</p></div>
         <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
         <div class="content">
 <div class="pair">
@@ -336,37 +338,31 @@
 <li><a href="https://open.spotify.com/album/3MwVcVjFguhBP98rScBaHj"><img src="assets/cover-priv.webp" alt="" width="900" height="900" loading="lazy" />קולות הפריווילגים, הסינגל</a></li>
 </ul>
         </div>
-        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#shows"><span class="s"><small>הבא</small> הופעות</span><small>עוד, פסנתר, ראפ ופיוט</small><i class="slit" style="--i: url(assets/stage-oud.webp); --p: 50% 26%"></i></a></p></div></nav>
       </section>
       <section class="view page" data-view="shows" data-title="הופעות" hidden>
-        <div class="top"><h1 class="s" tabindex="-1">הופעות</h1><p>עוד, פסנתר, ראפ ופיוט</p><i class="slit" style="--i: url(assets/stage-oud.webp); --p: 50% 26%"></i></div>
+        <div class="top" style="--i: url(assets/stage-oud.webp); --p: 50% 19%"><h1 class="s" tabindex="-1">הופעות</h1><p>עוד, פסנתר, ראפ ופיוט</p></div>
         <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
         <div class="content">
-<div class="pair wide"><img src="assets/stage-oud.webp" alt="דן יפת מחייך על הבמה עם עוד" width="2200" height="1649" loading="lazy" />
-<div><p>״העולם המוזיקלי שלי נע בין מוזיקה ערבית קלאסית להיפ הופ, בין פסנתר לעוד.״</p><p class="dim">צילום: ביאנה קארו ויתקין</p>
-<a class="out" href="https://www.youtube.com/@DanYeffetsmusic">לקליפים ביוטיוב</a></div></div>
+<div class="words"><p>״העולם המוזיקלי שלי נע בין מוזיקה ערבית קלאסית להיפ הופ, בין פסנתר לעוד.״</p><p class="dim">צילום: ביאנה קארו ויתקין</p>
+<a class="out" href="https://www.youtube.com/@DanYeffetsmusic">לקליפים ביוטיוב</a></div>
         </div>
-        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#theatre"><span class="s"><small>הבא</small> מוזיקה לתיאטרון</span><small>6 הפקות, 28 שירים</small><i class="slit" style="--i: url(assets/theatre-2.webp); --p: 50% 24%"></i></a></p></div></nav>
       </section>
       <section class="view page" data-view="theatre" data-title="מוזיקה לתיאטרון" hidden>
-        <div class="top"><h1 class="s" tabindex="-1">מוזיקה לתיאטרון</h1><p>6 הפקות, 28 שירים</p><i class="slit" style="--i: url(assets/theatre-2.webp); --p: 50% 24%"></i></div>
+        <div class="top" style="--i: url(assets/theatre-2.webp); --p: 50% 32%"><h1 class="s" tabindex="-1">מוזיקה לתיאטרון</h1><p>6 הפקות, 28 שירים</p></div>
         <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
         <div class="content">
 <p class="lead">״בכל הצגה אני זוכה להמציא עולם חדש ולהיכנס לראש של דמויות אחרות.״</p>
 <p class="note">להדגמה: בהפקה הראשונה שלושה שירים אמיתיים, דרך Samply. כל השאר זמני.</p>
 <ul class="prods" id="prods"></ul>
         </div>
-        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#artistic"><span class="s"><small>הבא</small> ניהול אמנותי</span><small>מרכז ברודט, תל אביב</small><i class="slit" style="--i: url(assets/costume.webp); --p: 50% 40%"></i></a></p></div></nav>
       </section>
       <section class="view page" data-view="artistic" data-title="ניהול אמנותי" hidden>
-        <div class="top"><h1 class="s" tabindex="-1">ניהול אמנותי</h1><p>מרכז ברודט, תל אביב</p><i class="slit" style="--i: url(assets/costume.webp); --p: 50% 40%"></i></div>
+        <div class="top" style="--i: url(assets/costume.webp); --p: 50% 41%"><h1 class="s" tabindex="-1">ניהול אמנותי</h1><p>מרכז ברודט, תל אביב</p></div>
         <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
         <div class="content">
-<div class="pair wide"><img src="assets/costume.webp" alt="דמות בתלבושת ופאה אפורה מחזיקה כלב לבן" width="1300" height="1626" loading="lazy" />
-<div><p>״יש לי חיבה מיוחדת לחיבורים מוזיקליים שעוד לא קרו.״</p>
-<ul class="names s"><li>יוצאים מגדר הרגיל</li><li>סליחות תל אביביות</li><li>זמן פיוט</li><li>טד באב</li><li>פתחי הדלת</li></ul></div></div>
+<div class="words"><p>״יש לי חיבה מיוחדת לחיבורים מוזיקליים שעוד לא קרו.״</p>
+<ul class="names s"><li>יוצאים מגדר הרגיל</li><li>סליחות תל אביביות</li><li>זמן פיוט</li><li>טד באב</li><li>פתחי הדלת</li></ul></div>
         </div>
-        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#songs"><span class="s"><small>הבא</small> שירים</span><small>שני אלבומים</small><i class="slit" style="--i: url(assets/art-album.webp); --p: 50% 22%"></i></a></p></div></nav>
       </section>
     </main>
     <footer>
