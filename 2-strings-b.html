@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>דן יפת · דוגמה 2, פריסה חדשה</title>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      /* Design 2, second layout: home is a short list, every category has its own view,
+         and one player keeps going across all of them. */
+      :root {
+        --ground: #0d0908;
+        --text: #f4ebe0;
+        --dim: #b9a898;
+        --string: #d9a566;
+      }
+      html {
+        background: var(--ground);
+      }
+      body {
+        background: var(--ground);
+        color: var(--text);
+        font-family: Assistant, sans-serif;
+        font-size: 1.125rem;
+      }
+      .s {
+        font-family: NotoSerifHeb, serif;
+        font-stretch: 62.5%;
+        font-weight: 300;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        display: grid;
+      }
+      .photo {
+        position: absolute;
+        inset: 0;
+        transform: translateX(-7%);
+        -webkit-mask: linear-gradient(to left, transparent 0, #000 24%);
+        mask: linear-gradient(to left, transparent 0, #000 24%);
+      }
+      .photo img {
+        width: 100%;
+        height: 112%;
+        max-width: none;
+        object-fit: cover;
+        object-position: 50% 0;
+        animation: light 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes light {
+        from {
+          opacity: 0.12;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .name {
+        position: relative;
+        z-index: 2;
+        align-self: center;
+        width: min(35vw, 33rem);
+        margin-inline-start: clamp(1.1rem, 4vw, 4rem);
+      }
+      .name .logo {
+        width: 100%;
+      }
+      .name p {
+        font-size: clamp(1.9rem, 2.9vw, 3rem);
+        margin-top: 0.35em;
+      }
+      .listen {
+        display: inline-block;
+        margin-top: 1.6rem;
+        text-decoration: none;
+        font-size: 1.35rem;
+        font-weight: 600;
+        padding-bottom: 0.1rem;
+      }
+      .listen svg {
+        display: block;
+        width: 0;
+        min-width: 100%;
+        height: 16px;
+        overflow: visible;
+      }
+      .by {
+        position: absolute;
+        z-index: 2;
+        left: clamp(1.1rem, 4vw, 4rem);
+        bottom: 1.4rem;
+        font-size: 0.9375rem;
+        color: var(--dim);
+      }
+
+      .course {
+        display: block;
+        width: 100%;
+        height: 34px;
+        overflow: visible;
+        position: relative;
+        z-index: 2;
+        pointer-events: none;
+      }
+      path {
+        fill: none;
+        stroke: var(--string);
+        vector-effect: non-scaling-stroke;
+      }
+      .list {
+        padding-bottom: clamp(3rem, 8vw, 7rem);
+      }
+
+      [hidden] { display: none !important; }
+      html { scroll-padding: 6rem 0 8rem; }
+      body { padding-bottom: var(--bar, 0px); }
+      .skip { position: fixed; z-index: 9; top: 0; right: 1rem; padding: 0.6rem 1rem; background: var(--text); color: var(--ground); transform: translateY(-110%); }
+      .skip:focus { transform: none; }
+
+      /* One header for every view: over the photo at home, a sticky bar inside a category. */
+      header { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(1rem, 2.6vw, 2.4rem); padding: 1.1rem clamp(1.1rem, 4vw, 4rem); }
+      header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 2.6vw, 2.4rem); }
+      header a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+      header a:hover, header [aria-current] { color: var(--string); }
+      header [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+      header .home { display: none; }
+      .inside header { position: sticky; top: 0; padding-block: 0.4rem; background: var(--ground); }
+      .inside header .home { display: flex; }
+      header .home img { width: 5.2rem; }
+
+      .row :is(h2, p) { font: inherit; }
+      .row a { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.4rem 2rem; padding: clamp(0.5rem, 1vw, 0.9rem) clamp(1.1rem, 4vw, 4rem) clamp(0.9rem, 1.7vw, 1.5rem); text-decoration: none; }
+      .row .s { font-size: clamp(2.9rem, 7.4vw, 7.6rem); transition: color 0.25s; }
+      .row small { font-size: 1.125rem; color: var(--dim); }
+      .row a:hover .s { color: var(--string); }
+      .row a:focus-visible { outline-offset: -6px; }
+      .slit { position: absolute; left: 0; top: -17px; bottom: -17px; width: 38%; background: var(--i) var(--p, 50% 30%) / cover; -webkit-mask: linear-gradient(to left, transparent, #000 30%); mask: linear-gradient(to left, transparent, #000 30%); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+      .row a:hover .slit { width: 44%; }
+
+      /* Inside a category */
+      .top { position: relative; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.1rem, 4vw, 4rem) clamp(1.2rem, 2.4vw, 2rem); }
+      .top h1 { position: relative; z-index: 1; font-size: clamp(3.2rem, 9vw, 9rem); outline: 0; }
+      .top p { position: relative; z-index: 1; margin-top: 0.4rem; color: var(--dim); }
+      .top .slit { top: 0; }
+      .content { padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.1rem, 4vw, 4rem) clamp(4rem, 9vw, 8rem); }
+      .content p { max-width: 36ch; }
+      .lead, .pair p { font-size: 1.25rem; }
+      .dim, .note, .pair p.dim { color: var(--dim); font-size: 1.0625rem; }
+      .note { margin-top: 0.6rem; }
+      .content p.note { max-width: none; }
+      .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.4rem, 4vw, 4rem); align-items: end; }
+      .pair.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .pair > img { width: 100%; max-height: 38rem; object-fit: cover; object-position: 50% 30%; }
+      .pair h2 { font-size: clamp(2.4rem, 5vw, 5rem); margin-bottom: 0.3em; }
+      .pair p + p { margin-top: 0.7rem; }
+      .out { display: inline-block; margin-top: 1.2rem; padding: 0.5rem 0; font-weight: 600; text-decoration-color: var(--string); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+      .sub { font-size: clamp(2rem, 3.4vw, 3.2rem); margin: clamp(3rem, 6vw, 5rem) 0 1.2rem; }
+      .covers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem clamp(0.8rem, 2vw, 2rem); }
+      .covers a { display: block; text-decoration: none; }
+      .covers a:hover { color: var(--string); }
+      .covers img { margin-bottom: 0.6rem; }
+      .names { margin-top: 1.4rem; font-size: clamp(1.9rem, 3.2vw, 3.2rem); line-height: 1.25; }
+      .next .row .s { font-size: clamp(2.2rem, 5vw, 5rem); }
+      .next .row .s small { font: 400 1.125rem Assistant, sans-serif; letter-spacing: 0; margin-inline-end: 0.4rem; }
+      .next a > small { display: none; }
+
+      /* Productions. The songs of an open one take a full row under its picture;
+         "dense" lets the pictures that follow it in the code stay in the row above. */
+      .prods { display: grid; grid-auto-flow: dense; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.4rem, 4vw, 3.6rem) clamp(1.5rem, 6vw, 7rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+      .prods > li { display: contents; }
+      .shot { position: relative; display: block; width: min(100%, 15.5rem); aspect-ratio: 1; overflow: hidden; }
+      .shot img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.6s; }
+      .on .shot img { filter: none; }
+      @media (hover: hover) { .shot:hover img { filter: none; } }
+      .shot:focus-visible, .name-btn:focus-visible, .song:focus-visible, .bar :focus-visible { outline-color: var(--string); }
+      .disc { position: absolute; right: 0.6rem; bottom: 0.6rem; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--ground); color: var(--text); }
+      .on .disc { background: var(--string); color: var(--ground); }
+      .ico { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+      .ico path { stroke: none; fill: currentColor; }
+      .card .course { width: min(100%, 15.5rem); height: 28px; margin-top: 0.3rem; }
+      .card h2 { font: inherit; }
+      .name-btn { display: block; width: min(100%, 15.5rem); min-height: 44px; }
+      .name-btn .s { display: block; font-size: clamp(1.7rem, 2.3vw, 2.3rem); transition: color 0.25s; }
+      .name-btn:hover .s, .on .name-btn .s { color: var(--string); }
+      .name-btn small { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; font-size: 1rem; color: var(--dim); }
+      .name-btn .chev { width: 0.8rem; height: 0.8rem; transition: transform 0.3s; }
+      .name-btn .chev path { stroke-width: 2; }
+      [aria-expanded="true"] .chev { transform: rotate(180deg); }
+      .panel { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1rem clamp(1.5rem, 6vw, 7rem); padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.1rem, 3vw, 2.4rem); background: #1d1410; animation: light 0.5s both; }
+      .panel h3 { font-size: clamp(2.2rem, 4vw, 3.8rem); }
+      .panel h3 + p { margin-top: 0.4rem; color: var(--dim); }
+      .song { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; width: 100%; min-height: 3.4rem; padding: 0.3rem 0.6rem; font-size: 1.25rem; border-bottom: 1px solid #d9a56640; }
+      .panel ol { list-style: none; }
+      .panel li:last-child .song { border: 0; }
+      .song:hover, .song[aria-current] { color: var(--string); }
+      .song[aria-current] { font-weight: 700; }
+      .song time { font-size: 1rem; font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+      /* A row played by Samply: its unseen player is scaled so the play button covers the row. */
+      .song.live { position: relative; overflow: hidden; grid-template-columns: 1.5rem minmax(0, 1fr) auto auto; }
+      .song.live .state { font-size: 1rem; font-weight: 400; color: var(--dim); }
+      .song.live:not(.ready) .ico { opacity: 0.35; }
+      .song.live.playing { color: var(--string); font-weight: 700; }
+      .song.live:focus-within { outline: 3px solid var(--string); outline-offset: -3px; }
+      .song.live iframe { position: absolute; left: calc(50% - 266px); top: calc(50% - 86px); width: 300px; height: 120px; max-width: none; border: 0; opacity: 0; transform-origin: 266px 86px; transform: scale(var(--k, 25)); }
+      .song.live:not(.ready) iframe { pointer-events: none; }
+      /* Keep that list laid out while closed, so its players load before it is opened. */
+      #panel-0[hidden] { display: grid !important; position: absolute; width: 60vw; height: 0; padding: 0; overflow: hidden; visibility: hidden; }
+
+      /* The player stays at the bottom in every view. Its string is the timeline. */
+      .bar { position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(8rem, 15rem) minmax(0, 1fr) auto; align-items: center; gap: 0.4rem clamp(1rem, 2.5vw, 2.4rem); padding: 0.7rem clamp(1.1rem, 4vw, 4rem) calc(0.7rem + env(safe-area-inset-bottom)); background: #1d1410; border-top: 1px solid #d9a56640; }
+      .keys { display: flex; align-items: center; gap: 0.3rem; }
+      .keys button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+      .keys .main { width: 3.2rem; height: 3.2rem; background: var(--string); color: var(--ground); }
+      .keys button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+      .now { display: block; text-decoration: none; line-height: 1.3; padding: 0.2rem 0; }
+      .now b { display: block; font-weight: 700; }
+      .now span { font-size: 1rem; color: var(--dim); }
+      .now:hover b { color: var(--string); }
+      .seek { position: relative; height: 44px; }
+      .seek svg { position: absolute; inset: 2px 0; width: 100%; height: 40px; overflow: visible; }
+      .seek .rest { stroke: #8d745c; stroke-width: 1.5; }
+      .seek .gone { stroke-width: 3.5; }
+      .seek input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+      .seek input::-webkit-slider-runnable-track { background: none; }
+      .seek input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--string); }
+      .seek input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--string); }
+      .clock { min-width: 6.2rem; font-size: 1rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+      footer { display: flex; gap: 0 2rem; flex-wrap: wrap; padding: 0.6rem clamp(1.1rem, 4vw, 4rem) 1.6rem; }
+      footer a { display: flex; align-items: center; min-height: 44px; }
+
+      @media (max-width: 760px) {
+        header { gap: 0 1rem; padding-block: 0.5rem; }
+        header nav { gap: 0 1rem; }
+        .inside header .home { width: 100%; }
+        header .home img { width: 4rem; }
+        .hero { grid-template-rows: 56svh auto; min-height: 100svh; }
+        .photo { inset: 0 0 auto; height: 66svh; transform: none; -webkit-mask: linear-gradient(to top, transparent 0, #000 34%); mask: linear-gradient(to top, transparent 0, #000 34%); }
+        .photo img { object-position: 29% 0; }
+        .name { grid-row: 2; align-self: start; width: auto; margin-inline: 1.1rem; padding-bottom: 4rem; }
+        .name .logo { width: min(66vw, 36svh); }
+        .name p { font-size: 2.05rem; margin-top: 0.2em; }
+        .listen { margin-top: 1rem; }
+        .by { bottom: 1rem; left: 1.1rem; }
+        .row a { grid-template-columns: 1fr; }
+        .top .slit { width: 34%; }
+        .pair, .pair.wide, .panel { grid-template-columns: minmax(0, 1fr); }
+        .covers, .prods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .prods { gap: 2.4rem 1.4rem; }
+        .panel { margin-inline: -1.1rem; }
+        .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; padding-block: 0.4rem calc(0.4rem + env(safe-area-inset-bottom)); }
+        .now { grid-area: 1 / 1; }
+        .keys { grid-area: 1 / 2; }
+        .seek { grid-area: 2 / 1; }
+        .clock { grid-area: 2 / 2; text-align: end; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">דילוג לתוכן</a>
+    <header>
+      <a class="home" href="#home"><img src="assets/logo-white.png" alt="דן יפת, לדף הבית" width="1200" height="619" /></a>
+      <nav aria-label="ראשי"><a href="#songs">שירים</a><a href="#shows">הופעות</a><a href="#theatre">תיאטרון</a><a href="#artistic">ניהול אמנותי</a></nav>
+    </header>
+    <main id="main">
+      <div class="view" data-view="home">
+      <section class="hero">
+        <div class="photo">
+          <img
+            src="assets/stage-fist.webp"
+            alt="דן יפת על הבמה עם עוד, יד מורמת"
+            width="2400"
+            height="1600"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="name">
+          <h1 tabindex="-1">
+            <img
+              class="logo"
+              src="assets/logo-white.png"
+              alt="דן יפת"
+              width="1200"
+              height="619"
+            />
+          </h1>
+          <p class="s">זמר־יוצר, נגן עוד<br />ומלחין לתיאטרון</p>
+          <a
+            class="listen"
+            href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o"
+            >להאזנה לאלבום החדש<svg
+              viewBox="0 0 1000 40"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              data-lines="1"
+              data-w="2"
+            ></svg
+          ></a>
+        </div>
+        <p class="by">צילום: ערן גבע</p>
+      </section>
+      <section class="list">
+<svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="3.4"></svg>
+<div class="row"><h2><a href="#songs"><span class="s">שירים</span><small>שני אלבומים</small><i class="slit" style="--i: url(assets/art-album.webp); --p: 50% 22%"></i></a></h2></div>
+<svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.6"></svg>
+<div class="row"><h2><a href="#shows"><span class="s">הופעות</span><small>עוד, פסנתר, ראפ ופיוט</small><i class="slit" style="--i: url(assets/stage-oud.webp); --p: 50% 26%"></i></a></h2></div>
+<svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.1"></svg>
+<div class="row"><h2><a href="#theatre"><span class="s">מוזיקה לתיאטרון</span><small>6 הפקות, 28 שירים</small><i class="slit" style="--i: url(assets/theatre-2.webp); --p: 50% 24%"></i></a></h2></div>
+<svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="1.7"></svg>
+<div class="row"><h2><a href="#artistic"><span class="s">ניהול אמנותי</span><small>מרכז ברודט, תל אביב</small><i class="slit" style="--i: url(assets/costume.webp); --p: 50% 40%"></i></a></h2></div>
+<svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="1.3"></svg>
+      </section>
+      </div>
+      <section class="view page" data-view="songs" data-title="שירים" hidden>
+        <div class="top"><h1 class="s" tabindex="-1">שירים</h1><p>שני אלבומים</p><i class="slit" style="--i: url(assets/art-album.webp); --p: 50% 22%"></i></div>
+        <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
+        <div class="content">
+<div class="pair">
+<img src="assets/cover-album.webp" alt="עטיפת האלבום קולות הפריווילגים" width="900" height="900" />
+<div><h2 class="s">קולות הפריווילגים</h2><p>האלבום השני. היפ הופ אולדסקול, מוזיקה מהמזרח ורוק ישראלי.</p><p class="dim">הפקה מוזיקלית: מעיין פרלמן. איורים: שקד בשן.</p>
+<a class="out" href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o">להאזנה בספוטיפיי</a></div></div>
+<h2 class="s sub">סינגלים</h2>
+<ul class="covers">
+<li><a href="https://open.spotify.com/album/0BBgHoR0seDEWyj7UBE5ei"><img src="assets/cover-laazov.webp" alt="" width="900" height="900" loading="lazy" />חייב לעזוב, עם אריק אבר</a></li>
+<li><a href="https://open.spotify.com/artist/38GgACs7gR1kBhAKXyot5o"><img src="assets/cover-yeled.webp" alt="" width="900" height="900" loading="lazy" />ילד שלי</a></li>
+<li><a href="https://open.spotify.com/album/53ZuyybZVdbiHTyeH3ynEm"><img src="assets/cover-rotze.webp" alt="" width="900" height="900" loading="lazy" />עדיין רוצה, עם סולטי</a></li>
+<li><a href="https://open.spotify.com/album/3MwVcVjFguhBP98rScBaHj"><img src="assets/cover-priv.webp" alt="" width="900" height="900" loading="lazy" />קולות הפריווילגים, הסינגל</a></li>
+</ul>
+        </div>
+        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#shows"><span class="s"><small>הבא</small> הופעות</span><small>עוד, פסנתר, ראפ ופיוט</small><i class="slit" style="--i: url(assets/stage-oud.webp); --p: 50% 26%"></i></a></p></div></nav>
+      </section>
+      <section class="view page" data-view="shows" data-title="הופעות" hidden>
+        <div class="top"><h1 class="s" tabindex="-1">הופעות</h1><p>עוד, פסנתר, ראפ ופיוט</p><i class="slit" style="--i: url(assets/stage-oud.webp); --p: 50% 26%"></i></div>
+        <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
+        <div class="content">
+<div class="pair wide"><img src="assets/stage-oud.webp" alt="דן יפת מחייך על הבמה עם עוד" width="2200" height="1649" loading="lazy" />
+<div><p>״העולם המוזיקלי שלי נע בין מוזיקה ערבית קלאסית להיפ הופ, בין פסנתר לעוד.״</p><p class="dim">צילום: ביאנה קארו ויתקין</p>
+<a class="out" href="https://www.youtube.com/@DanYeffetsmusic">לקליפים ביוטיוב</a></div></div>
+        </div>
+        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#theatre"><span class="s"><small>הבא</small> מוזיקה לתיאטרון</span><small>6 הפקות, 28 שירים</small><i class="slit" style="--i: url(assets/theatre-2.webp); --p: 50% 24%"></i></a></p></div></nav>
+      </section>
+      <section class="view page" data-view="theatre" data-title="מוזיקה לתיאטרון" hidden>
+        <div class="top"><h1 class="s" tabindex="-1">מוזיקה לתיאטרון</h1><p>6 הפקות, 28 שירים</p><i class="slit" style="--i: url(assets/theatre-2.webp); --p: 50% 24%"></i></div>
+        <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
+        <div class="content">
+<p class="lead">״בכל הצגה אני זוכה להמציא עולם חדש ולהיכנס לראש של דמויות אחרות.״</p>
+<p class="note">להדגמה: בהפקה הראשונה שלושה שירים אמיתיים, דרך Samply. כל השאר זמני.</p>
+<ul class="prods" id="prods"></ul>
+        </div>
+        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#artistic"><span class="s"><small>הבא</small> ניהול אמנותי</span><small>מרכז ברודט, תל אביב</small><i class="slit" style="--i: url(assets/costume.webp); --p: 50% 40%"></i></a></p></div></nav>
+      </section>
+      <section class="view page" data-view="artistic" data-title="ניהול אמנותי" hidden>
+        <div class="top"><h1 class="s" tabindex="-1">ניהול אמנותי</h1><p>מרכז ברודט, תל אביב</p><i class="slit" style="--i: url(assets/costume.webp); --p: 50% 40%"></i></div>
+        <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="2" data-w="2.4"></svg>
+        <div class="content">
+<div class="pair wide"><img src="assets/costume.webp" alt="דמות בתלבושת ופאה אפורה מחזיקה כלב לבן" width="1300" height="1626" loading="lazy" />
+<div><p>״יש לי חיבה מיוחדת לחיבורים מוזיקליים שעוד לא קרו.״</p>
+<ul class="names s"><li>יוצאים מגדר הרגיל</li><li>סליחות תל אביביות</li><li>זמן פיוט</li><li>טד באב</li><li>פתחי הדלת</li></ul></div></div>
+        </div>
+        <nav class="next" aria-label="הקטגוריה הבאה"><svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg><div class="row"><p><a href="#songs"><span class="s"><small>הבא</small> שירים</span><small>שני אלבומים</small><i class="slit" style="--i: url(assets/art-album.webp); --p: 50% 22%"></i></a></p></div></nav>
+      </section>
+    </main>
+    <footer>
+      <a href="https://www.youtube.com/@DanYeffetsmusic">קליפים</a><a href="https://instagram.com/danyefet_bn">אינסטגרם</a>
+    </footer>
+    <nav class="demo" aria-label="דוגמאות העיצוב">
+      <span>דוגמת עיצוב, יובל עמיר</span><a href="https://yovelamirtech.github.io/dan-yefet-designs/1-paper.html">1 הכרזה</a><a href="https://yovelamirtech.github.io/dan-yefet-designs/2-strings.html">2 המיתרים</a><a href="https://yovelamirtech.github.io/dan-yefet-designs/3-roles.html">3 התפקידים</a>
+    </nav>
+    <section class="bar" aria-label="נגן" hidden>
+      <div class="keys">
+        <button class="prev" aria-label="השיר הקודם"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8L4 0V16ZM14 0H16V16H14Z"/></svg></button>
+        <button class="main"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d=""/></svg></button>
+        <button class="fwd" aria-label="השיר הבא"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8L12 0V16ZM0 0H2V16H0Z"/></svg></button>
+      </div>
+      <a class="now" href="#theatre"><b></b><span></span></a>
+      <div class="seek">
+        <svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="rest" /><path class="gone" /></svg>
+        <input type="range" min="0" value="0" step="0.1" aria-label="מיקום בשיר" />
+      </div>
+      <span class="clock" dir="ltr"></span>
+    </section>
+    <p class="sr" role="status"></p>
+    <script>
+      const $ = (s, el = document) => el.querySelector(s);
+      const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+      // ---- Content. Replace with the real productions: name, place, picture, and a file per song. ----
+      const SONGS = ["פתיחה", "שיר ראשון", "מעבר בין מערכות", "שיר שני", "סיום"];
+      // Real songs, each played by its own Samply player (see "Songs from Samply" below).
+      const SAMPLY = [
+        {name: "המשפחה הכי גדולה בעולם", len: 51, id: "7ngWjnB1esyTxfsZZb17"},
+        {name: "קולות הפריווילגים", len: 133, id: "N9vaZDZZ9Hv8zyYwD6FI"},
+        {name: "איך אני עושה את המיליון", len: 196, id: "Lk46olo8ylkMGB200lyU"},
+      ];
+      const PRODUCTIONS = [
+        {name: "הפקה ראשונה", img: "theatre-2", pos: "50% 20%", alt: "שני שחקנים על במה, באדום ובלבן"},
+        {name: "הפקה שנייה", img: "costume", pos: "78% 42%", alt: "דמות בתלבושת ופאה אפורה מחזיקה כלב לבן"},
+        {name: "הפקה שלישית", img: "backstage", pos: "52% 50%", alt: "מאחורי הקלעים, מול מראת האיפור"},
+        {name: "הפקה רביעית", img: "wall", pos: "50% 85%", alt: "דן יושב מול קיר כתום עם גרפיטי"},
+        {name: "הפקה חמישית", img: "field", pos: "50% 55%", alt: "דן בשדה"},
+        {name: "הפקה שישית", img: "stage-fist", pos: "30% 0", alt: "דן על הבמה עם עוד, יד מורמת"},
+      ].map((p, i) => ({
+        ...p,
+        place: "שם התיאטרון, שנה",
+        songs: i === 0 ? SAMPLY : SONGS.map((name, j) => ({name, len: 18 + ((i * 7 + j * 5) % 13)})),
+      }));
+
+      // ---- Strings: each divider is a course of the oud. It is plucked once and settles. ----
+      const still = matchMedia("(prefers-reduced-motion:reduce)");
+      const NS = "http://www.w3.org/2000/svg";
+      const strings = new Map();
+      const seen = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (!e.isIntersecting) return;
+            pluck(strings.get(e.target), 0.35, 12);
+            seen.unobserve(e.target);
+          }),
+        {rootMargin: "0px 0px -12% 0px"},
+      );
+      function string(svg) {
+        const paths = [...Array(+svg.dataset.lines)].map(() => {
+          const p = document.createElementNS(NS, "path");
+          p.style.strokeWidth = svg.dataset.w;
+          svg.append(p);
+          return p;
+        });
+        const s = {svg, paths, at: 500, t0: 0, amp: 0};
+        strings.set(svg, s);
+        shape(s, 0);
+        seen.observe(svg);
+      }
+      function shape(s, bend) {
+        s.paths.forEach((p, i) => {
+          const y = s.paths.length > 1 ? 14 + i * 12 : 20;
+          p.setAttribute("d", `M0 ${y}Q${s.at} ${y + bend * (i ? 0.82 : 1) * 2} 1000 ${y}`);
+        });
+      }
+      function pluck(s, x = 0.5, amp = 15) {
+        if (still.matches) return;
+        const idle = !s.amp;
+        s.at = 150 + 700 * x;
+        s.amp = amp;
+        s.t0 = performance.now();
+        if (idle) requestAnimationFrame((t) => ring(s, t));
+      }
+      function ring(s, t) {
+        const d = Math.max(0, t - s.t0) / 1000,
+          a = s.amp * Math.exp(-d * 3.4);
+        if (a < 0.25) {
+          s.amp = 0;
+          return shape(s, 0);
+        }
+        shape(s, a * Math.cos(d * 46));
+        requestAnimationFrame((n) => ring(s, n));
+      }
+      let lastY = null;
+      addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" && lastY !== null)
+          for (const s of strings.values()) {
+            const r = s.svg.getBoundingClientRect(),
+              m = r.top + r.height / 2;
+            if (r.width && e.clientX >= r.left && e.clientX <= r.right && (lastY - m) * (e.clientY - m) < 0)
+              pluck(s, (e.clientX - r.left) / r.width);
+          }
+        lastY = e.clientY;
+      });
+
+      // ---- Productions ----
+      const PLAY = "M2 0L16 8L2 16Z",
+        PAUSE = "M2 0H6V16H2ZM10 0H14V16H10Z";
+      const ico = () => `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${PLAY}"/></svg>`;
+      const setIco = (el, on) => $(".ico path", el).setAttribute("d", on ? PAUSE : PLAY);
+      const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+      $("#prods").innerHTML = PRODUCTIONS.map(
+        (p, i) => `<li>
+          <div class="card">
+            <button class="shot" data-play="${i}"><img src="assets/${p.img}.webp" alt="" style="object-position:${p.pos}" loading="lazy">${p.songs[0].id ? "" : `<span class="disc">${ico()}</span>`}</button>
+            <svg class="course" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true" data-lines="1" data-w="1.6"></svg>
+            <h2><button class="name-btn" data-open="${i}" aria-expanded="false" aria-controls="panel-${i}"><span class="s">${p.name}</span><small>${p.songs.length} שירים<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5L6 8.5L11 3.5"/></svg></small></button></h2>
+          </div>
+          <div class="panel" id="panel-${i}" hidden>
+            <div><h3 class="s">${p.name}</h3><p>${p.place}</p></div>
+            <ol role="list" aria-label="השירים של ${p.name}">${p.songs
+              .map((s, j) => s.id ? `<li><div class="song live" data-id="${s.id}">${ico()}<span>${s.name}</span> <span class="state">טוען</span> <time>${mmss(s.len)}</time></div></li>` : `<li><button class="song" data-song="${i},${j}">${ico()}<span>${s.name}</span> <time>${mmss(s.len)}</time></button></li>`)
+              .join("")}</ol>
+          </div>
+        </li>`,
+      ).join("");
+      const cards = $$("#prods > li");
+      $$("svg[data-lines]").forEach(string);
+
+      function open(i, on = true) {
+        const btn = $(".name-btn", cards[i]),
+          before = btn.getBoundingClientRect().top;
+        cards.forEach((li, k) => {
+          const show = on && k === i;
+          if (!show) silence(li);
+          $(".panel", li).hidden = !show;
+          $(".name-btn", li).setAttribute("aria-expanded", show);
+        });
+        // Closing another production above must not move the one just pressed.
+        scrollBy({top: btn.getBoundingClientRect().top - before, behavior: "instant"});
+        if (on) reveal(i);
+        if (view() === "theatre") history.replaceState(null, "", on ? `#theatre-${i + 1}` : "#theatre");
+      }
+
+      // Bring the songs above the player bar, but never push their picture under the header.
+      function reveal(i) {
+        const top = $(".card", cards[i]).getBoundingClientRect().top - $("header").offsetHeight - 16,
+          over = $(".panel", cards[i]).getBoundingClientRect().bottom - (innerHeight - 130);
+        if (over > 0 && top > 0) scrollBy({top: Math.min(over, top), behavior: still.matches ? "instant" : "smooth"});
+      }
+
+      // ---- Player: one audio element for the whole site ----
+      const audio = new Audio(),
+        bar = $(".bar"),
+        seek = $(".seek input"),
+        [rest, gone] = $$(".seek path");
+      let now = null, // {p, s}
+        beat = [];
+      function load(p, s) {
+        const song = PRODUCTIONS[p].songs[s];
+        const made = placeholder(p, s, song.len); // real site: audio.src = song.file
+        if (audio.src) URL.revokeObjectURL(audio.src);
+        audio.src = made.url;
+        beat = made.beat;
+        now = {p, s};
+      }
+      function start(p, s) {
+        silence();
+        load(p, s);
+        audio.play().catch(paint);
+        bar.hidden = false;
+        paint();
+        $(".sr[role=status]").textContent = `מתנגן: ${PRODUCTIONS[p].songs[s].name}, ${PRODUCTIONS[p].name}`;
+      }
+      const toggle = () => (audio.paused ? audio.play().catch(paint) : audio.pause());
+      const step = (d) => {
+        const s = now.s + d;
+        if (PRODUCTIONS[now.p].songs[s]) start(now.p, s);
+      };
+      function paint() {
+        const on = !audio.paused;
+        cards.forEach((li, i) => {
+          const mine = now?.p === i;
+          const shot = $(".shot", li);
+          if (!PRODUCTIONS[i].songs[0].id) {
+            li.classList.toggle("on", mine && on);
+            setIco(shot, mine && on);
+          }
+          shot.setAttribute(
+            "aria-label",
+            PRODUCTIONS[i].songs[0].id ? `השירים של ${PRODUCTIONS[i].name}` : mine ? `${on ? "השהיית" : "המשך"} ${PRODUCTIONS[i].name}` : `ניגון כל השירים של ${PRODUCTIONS[i].name}`,
+          );
+          $$("button.song", li).forEach((b, j) => {
+            const cur = mine && now.s === j;
+            cur ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+            setIco(b, cur && on);
+            b.setAttribute("aria-label", `${cur && on ? "השהיית" : "ניגון"} ${PRODUCTIONS[i].songs[j].name} ${mmss(PRODUCTIONS[i].songs[j].len)}`);
+          });
+        });
+        if (!now || bar.hidden) return;
+        const p = PRODUCTIONS[now.p];
+        $(".now b").textContent = p.songs[now.s].name;
+        $(".now span").textContent = p.name;
+        $(".now").href = `#theatre-${now.p + 1}`;
+        setIco($(".main"), on);
+        $(".main").setAttribute("aria-label", on ? "השהיה" : "ניגון");
+        $(".prev").setAttribute("aria-disabled", now.s === 0);
+        $(".fwd").setAttribute("aria-disabled", now.s === p.songs.length - 1);
+        seek.max = p.songs[now.s].len;
+        document.body.style.setProperty("--bar", bar.offsetHeight + "px");
+        if (on) requestAnimationFrame(tick);
+        else drawBar();
+      }
+      let ticking = 0;
+      function tick() {
+        cancelAnimationFrame(ticking);
+        drawBar();
+        if (!audio.paused) ticking = requestAnimationFrame(tick);
+      }
+      // The timeline string moves with the loudness of the song at this very moment.
+      function drawBar() {
+        const t = audio.currentTime,
+          len = +seek.max,
+          loud = audio.paused || still.matches ? 0 : beat[Math.floor(t * 60)] || 0,
+          d = `M1000 20Q500 ${20 + loud * 30 * Math.cos(t * 46)} 0 20`;
+        rest.setAttribute("d", d);
+        gone.setAttribute("d", d);
+        gone.style.clipPath = `inset(-40px 0 -40px calc((100% - 18px) * ${1 - t / len} + 9px))`;
+        if (!seek.matches(":active")) seek.value = t;
+        const text = `${mmss(t)} / ${mmss(len)}`;
+        if ($(".clock").textContent !== text) {
+          $(".clock").textContent = text;
+          seek.setAttribute("aria-valuetext", `${mmss(t)} מתוך ${mmss(len)}`);
+        }
+      }
+      ["play", "pause"].forEach((e) => audio.addEventListener(e, paint));
+      audio.addEventListener("ended", () => step(1));
+      seek.addEventListener("input", () => {
+        audio.currentTime = seek.value;
+        drawBar();
+      });
+      // Arrow keys jump five seconds. The timeline runs right to left, like the page.
+      seek.addEventListener("keydown", (e) => {
+        const d = {ArrowLeft: 5, ArrowUp: 5, ArrowRight: -5, ArrowDown: -5}[e.key];
+        if (!d) return;
+        e.preventDefault();
+        audio.currentTime = Math.max(0, Math.min(+seek.max - 0.1, audio.currentTime + d));
+        drawBar();
+      });
+      $(".main").onclick = toggle;
+      $(".prev").onclick = () => step(-1);
+      $(".fwd").onclick = () => step(1);
+      $("#prods").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.open) return open(+b.dataset.open, b.getAttribute("aria-expanded") === "false");
+        const [p, s] = (b.dataset.play ? b.dataset.play + ",0" : b.dataset.song).split(",").map(Number);
+        if (now?.p === p && (b.dataset.play || now.s === s)) return toggle();
+        if (b.dataset.play) {
+          open(p);
+          if (PRODUCTIONS[p].songs[0].id) return;
+          pluck(strings.get($(".course", cards[p])), 0.6, 12);
+        }
+        start(p, s);
+      });
+
+      // ---- Songs from Samply ----
+      // The page can't talk to a Samply player. Each row holds the song's own player, unseen, with its
+      // play button stretched over the row; play and pause are inferred from the focus moving into it.
+      // So these songs have no timeline, no automatic next song, and can't be started from the picture.
+      const live = $$(".song.live").map((el, j) => ({el, song: SAMPLY[j], left: SAMPLY[j].len * 1000}));
+      function mount(t, loaded) {
+        t.frame?.remove();
+        clearTimeout(t.wait);
+        t.left = t.song.len * 1000;
+        t.el.classList.remove("ready");
+        $(".state", t.el).textContent = "טוען";
+        const f = (t.frame = document.createElement("iframe"));
+        f.title = "נגן: " + t.song.name;
+        f.allow = "autoplay";
+        f.src = "https://samply.app/embed/" + t.song.id;
+        f.onload = () => {
+          loaded?.();
+          // Samply needs a few more seconds after load before its button exists.
+          t.wait = setTimeout(() => {
+            t.el.classList.add("ready");
+            $(".state", t.el).textContent = "";
+          }, 6000);
+        };
+        t.el.append(f);
+      }
+      function setLive(t, on) {
+        t.el.classList.toggle("playing", on);
+        setIco(t.el, on);
+        $(".state", t.el).textContent = on ? "מתנגן" : "";
+        cards[0].classList.toggle("on", live.some((x) => x.el.classList.contains("playing")));
+        clearTimeout(t.end);
+        if (on) {
+          t.since = performance.now();
+          t.end = setTimeout(() => {
+            setLive(t, false);
+            t.left = t.song.len * 1000;
+          }, t.left + 800);
+        } else t.left -= performance.now() - t.since;
+      }
+      // Stopping a Samply song from outside means loading its player again.
+      function silence(inside = document, except) {
+        for (const t of live)
+          if (t !== except && inside.contains(t.el) && t.el.classList.contains("playing")) {
+            setLive(t, false);
+            mount(t);
+          }
+      }
+      // Players that start together sometimes never finish loading, so the first goes alone.
+      function mountAll() {
+        if (live[0].frame) return;
+        mount(live[0], () => setTimeout(() => live.slice(1).forEach((t) => mount(t)), 4000));
+      }
+      new ResizeObserver((es) =>
+        es.forEach((e) => {
+          const {width: w, height: h} = e.contentRect;
+          if (w) e.target.style.setProperty("--k", Math.hypot(w + 20, h + 20) / 36);
+        }),
+      ).observe(live[0].el.closest("ol"));
+      let tabbed = 0;
+      addEventListener("keydown", (e) => {
+        if (e.key === "Tab") tabbed = performance.now();
+      });
+      addEventListener("blur", () => {
+        if (performance.now() - tabbed < 200) return;
+        // Wait for the tap to finish: changing the page or the focus during it makes iPhone drop it.
+        setTimeout(() => {
+          const t = live.find((t) => t.frame && t.frame === document.activeElement);
+          if (!t) return;
+          const on = !t.el.classList.contains("playing");
+          audio.pause();
+          bar.hidden = true;
+          document.body.style.setProperty("--bar", "0px");
+          silence(document, t);
+          setLive(t, on);
+          // Take the focus back, so the next click on the same song is noticed too.
+          t.frame.blur();
+          window.focus();
+        }, 350);
+      });
+
+      // Temporary sound: a short plucked-string line, different for every song.
+      function placeholder(p, s, len) {
+        const rate = 22050,
+          out = new Float32Array(len * rate),
+          root = [146.8, 130.8, 164.8, 110, 123.5, 98][p],
+          scale = [[0, 1, 4, 5, 7, 8, 10, 12], [0, 1.5, 3, 5, 7, 8, 10, 12], [0, 2, 3, 6, 7, 8, 11, 12]][p % 3],
+          gap = [0.34, 0.5, 0.27, 0.42, 0.6][s];
+        let seed = p * 97 + s * 13 + 5,
+          at = 0,
+          deg = 0;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        rnd();
+        while (at < len - 2) {
+          deg = Math.max(0, Math.min(7, deg + Math.round(rnd() * 5 - 2.5)));
+          const n = Math.round(rate / (root * 2 ** (scale[deg] / 12))),
+            line = Float32Array.from({length: n}, () => rnd() * 2 - 1),
+            from = Math.floor(at * rate),
+            end = Math.min(out.length, from + rate * 1.8);
+          for (let i = from, k = 0; i < end; i++, k = (k + 1) % n) {
+            out[i] += line[k] * 0.3 * Math.min(1, (end - i) / 2000);
+            line[k] = (line[k] + line[(k + 1) % n]) * 0.4975;
+          }
+          at += gap * (rnd() > 0.7 ? 2 : 1);
+        }
+        const v = new DataView(new ArrayBuffer(44 + out.length * 2)),
+          str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+        str(0, "RIFF"); v.setUint32(4, 36 + out.length * 2, true); str(8, "WAVEfmt ");
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        str(36, "data"); v.setUint32(40, out.length * 2, true);
+        out.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32000, true));
+        const frame = rate / 60,
+          beat = Array.from({length: len * 60}, (_, f) => {
+            let sum = 0;
+            for (let i = Math.floor(f * frame), e = i + 735; i < e; i++) sum += (out[i] || 0) ** 2;
+            return Math.min(1, Math.sqrt(sum / 735) * 5);
+          });
+        return {url: URL.createObjectURL(new Blob([v], {type: "audio/wav"})), beat};
+      }
+
+      // ---- Views: the address decides what shows, so back, links and sharing all work ----
+      const view = () => location.hash.slice(1).split("-")[0];
+      function route(e) {
+        const views = $$(".view"),
+          el = views.find((v) => v.dataset.view === view()) || views[0],
+          inside = el !== views[0],
+          same = !el.hidden;
+        views.forEach((v) => (v.hidden = v !== el));
+        document.body.classList.toggle("inside", inside);
+        if (view() === "theatre") mountAll();
+        else silence();
+        document.title = inside ? `${el.dataset.title} · דן יפת` : "דן יפת · דוגמה 2, פריסה חדשה";
+        $$("header nav a").forEach((a) =>
+          a.hash === "#" + el.dataset.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"),
+        );
+        const n = location.hash.match(/^#theatre-(\d+)$/)?.[1] - 1;
+        if (cards[n]) {
+          open(n);
+          $(".card", cards[n]).scrollIntoView({block: "start", behavior: "instant"});
+          if (e) $(".name-btn", cards[n]).focus({preventScroll: true});
+        } else if (!same || e) {
+          scrollTo({top: 0, behavior: "instant"});
+          if (e) $("h1", el).focus({preventScroll: true});
+        }
+      }
+      addEventListener("hashchange", route);
+      // Pressing a link to the address already open should still bring its production back into sight.
+      addEventListener("click", (e) => {
+        const a = e.target.closest('a[href^="#"]');
+        if (a && a.hash === location.hash) route(e);
+      });
+      $(".skip").onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        $("h1", $$(".view").find((v) => !v.hidden)).focus();
+      };
+      paint();
+      route();
+    </script>
+  </body>
+</html>
